@@ -29,7 +29,7 @@
         <v-row class="w-100" style="max-width: 1440px">
           <v-col cols="9" offset-sm="2" offset-md="3" offset-lg="3" offset-xl="3" offset="1">
             <div class="index__hero-content-text d-flex flex-column">
-              <span style="font-size: 32px">Game Togeter</span>
+              <span style="font-size: 32px">Game Together</span>
               <span style="font-size: 40px">遊戲揪團平台</span>
               <span style="font-size: 40px">找到一起玩遊戲的夥伴</span>
               <p class="text-h6 mt-6 mb-6" style="max-width: 525px">
