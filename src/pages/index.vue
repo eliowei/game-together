@@ -33,7 +33,7 @@
               <span style="font-size: 40px">遊戲揪團平台</span>
               <span style="font-size: 40px">找到一起玩遊戲的夥伴</span>
               <p class="text-h6 mt-6 mb-6" style="max-width: 525px">
-                無論想要玩什麼遊戲，MOBA、射擊還是生存建築，這裡有數萬位玩家隨時等待加入揪團。加入我們，每天都有各式各樣的遊戲揪團等著你來探索，一起暢玩、共創樂趣！
+                無論想要玩什麼遊戲，MOBA、射擊還是生存建築，都可以在這裡找到揪團，或自己開一團。加入我們，探索各式各樣的遊戲揪團，一起暢玩、共創樂趣！
               </p>
             </div>
             <div class="d-flex mb-10 index__search-filters">
