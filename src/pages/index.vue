@@ -461,159 +461,171 @@ const handleDateSelect = (date) => {
   }
 }
 
+let observer
+let animations
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  animations?.revert()
+})
+
 onMounted(() => {
   getGroup()
+  animations = gsap.context(() => {})
 
   // 首頁標題動畫
-  gsap.from('.index__hero-content-text span, .index__hero-content-text p', {
-    duration: 1,
-    y: 50,
-    opacity: 0,
-    stagger: 0.2,
-    ease: 'power2.out',
-  })
-  gsap.from('.index__search-filters', {
-    delay: 0.5,
-    opacity: 0,
-    duration: 1,
-    y: 50,
-    ease: 'power2.out',
-  })
-  gsap.from('.index__search-bar', {
-    delay: 0.7,
-    opacity: 0,
-    duration: 1,
-    y: 50,
-    ease: 'power2.out',
+  animations.add(() => {
+    gsap.from('.index__hero-content-text span, .index__hero-content-text p', {
+      duration: 1,
+      y: 50,
+      opacity: 0,
+      stagger: 0.2,
+      ease: 'power2.out',
+    })
+    gsap.from('.index__search-filters', {
+      delay: 0.5,
+      opacity: 0,
+      duration: 1,
+      y: 50,
+      ease: 'power2.out',
+    })
+    gsap.from('.index__search-bar', {
+      delay: 0.7,
+      opacity: 0,
+      duration: 1,
+      y: 50,
+      ease: 'power2.out',
+    })
   })
 
   // 使用 IntersectionObserver 來監聽元素進入視窗
-  const observer = new IntersectionObserver(
+  observer = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const target = entry.target
+      animations.add(() =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const target = entry.target
 
-          if (target.classList.contains('index__groups-latest')) {
-            const groupTl = gsap.timeline()
-            groupTl
-              .from('.index__groups-latest-title', {
-                x: -50,
-                opacity: 0,
-                duration: 1,
-                ease: 'power2.out',
-              })
-              .from(
-                '.index__groups-latest-content-card',
-                {
+            if (target.classList.contains('index__groups-latest')) {
+              const groupTl = gsap.timeline()
+              groupTl
+                .from('.index__groups-latest-title', {
+                  x: -50,
+                  opacity: 0,
+                  duration: 1,
+                  ease: 'power2.out',
+                })
+                .from(
+                  '.index__groups-latest-content-card',
+                  {
+                    x: -100,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power2.out',
+                    stagger: 0.2,
+                  },
+                  '-=0.5',
+                )
+                .from(
+                  '.index__groups-latest-content-button',
+                  {
+                    x: -100,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'power2.out',
+                  },
+                  '-=0.5',
+                )
+            }
+
+            if (target.classList.contains('index__groups-upcoming')) {
+              const groupTl2 = gsap.timeline()
+              groupTl2
+                .from('.index__groups-upcoming-title', {
+                  x: 100,
+                  opacity: 0,
+                  duration: 1,
+                  ease: 'power2.out',
+                })
+                .from(
+                  '.index__groups-upcoming-content-card',
+                  {
+                    x: 100,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power2.out',
+                    stagger: 0.2,
+                  },
+                  '-=0.5',
+                )
+                .from(
+                  '.index__groups-upcoming-content-button',
+                  {
+                    x: 100,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'power2.out',
+                  },
+                  '-=0.5',
+                )
+            }
+
+            if (target.classList.contains('index__introduction')) {
+              const cardTl = gsap.timeline()
+              cardTl
+                .from('.index__introduction-title', {
+                  y: 100,
+                  opacity: 0,
+                  duration: 1,
+                  ease: 'power2.out',
+                })
+                .from(
+                  '.index__introduction-card-left',
+                  {
+                    scale: 0,
+                    opacity: 1,
+                    duration: 0.5,
+                    ease: 'power2.out',
+                  },
+                  '-=0.5',
+                )
+                .from(
+                  '.index__introduction-card-right',
+                  {
+                    scale: 0,
+                    opacity: 1,
+                    duration: 0.5,
+                    ease: 'power2.out',
+                  },
+                  '-=0.5',
+                )
+            }
+
+            if (target.classList.contains('index__steps')) {
+              const cardTl = gsap.timeline()
+              cardTl
+                .from('.index__steps-content', {
                   x: -100,
                   opacity: 0,
-                  duration: 0.8,
-                  ease: 'power2.out',
-                  stagger: 0.2,
-                },
-                '-=0.5',
-              )
-              .from(
-                '.index__groups-latest-content-button',
-                {
-                  x: -100,
-                  opacity: 0,
                   duration: 1,
                   ease: 'power2.out',
-                },
-                '-=0.5',
-              )
-          }
+                })
+                .from(
+                  '.index__steps-img',
+                  {
+                    x: 100,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'power2.out',
+                  },
+                  '-=0.5',
+                )
+            }
 
-          if (target.classList.contains('index__groups-upcoming')) {
-            const groupTl2 = gsap.timeline()
-            groupTl2
-              .from('.index__groups-upcoming-title', {
-                x: 100,
-                opacity: 0,
-                duration: 1,
-                ease: 'power2.out',
-              })
-              .from(
-                '.index__groups-upcoming-content-card',
-                {
-                  x: 100,
-                  opacity: 0,
-                  duration: 0.8,
-                  ease: 'power2.out',
-                  stagger: 0.2,
-                },
-                '-=0.5',
-              )
-              .from(
-                '.index__groups-upcoming-content-button',
-                {
-                  x: 100,
-                  opacity: 0,
-                  duration: 1,
-                  ease: 'power2.out',
-                },
-                '-=0.5',
-              )
+            // 觸發一次後取消觀察
+            observer.unobserve(target)
           }
-
-          if (target.classList.contains('index__introduction')) {
-            const cardTl = gsap.timeline()
-            cardTl
-              .from('.index__introduction-title', {
-                y: 100,
-                opacity: 0,
-                duration: 1,
-                ease: 'power2.out',
-              })
-              .from(
-                '.index__introduction-card-left',
-                {
-                  scale: 0,
-                  opacity: 1,
-                  duration: 0.5,
-                  ease: 'power2.out',
-                },
-                '-=0.5',
-              )
-              .from(
-                '.index__introduction-card-right',
-                {
-                  scale: 0,
-                  opacity: 1,
-                  duration: 0.5,
-                  ease: 'power2.out',
-                },
-                '-=0.5',
-              )
-          }
-
-          if (target.classList.contains('index__steps')) {
-            const cardTl = gsap.timeline()
-            cardTl
-              .from('.index__steps-content', {
-                x: -100,
-                opacity: 0,
-                duration: 1,
-                ease: 'power2.out',
-              })
-              .from(
-                '.index__steps-img',
-                {
-                  x: 100,
-                  opacity: 0,
-                  duration: 1,
-                  ease: 'power2.out',
-                },
-                '-=0.5',
-              )
-          }
-
-          // 觸發一次後取消觀察
-          observer.unobserve(target)
-        }
-      })
+        }),
+      )
     },
     {
       threshold: 0, // 當元素0%進入視窗時觸發

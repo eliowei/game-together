@@ -30,22 +30,21 @@ router.beforeEach(async (to, from, next) => {
   const user = useUserStore()
 
   if (!to.matched.length) {
-    next('/404')
+    return next('/404')
   }
   //START_LOCATION = 初始導航，重新整理後導航過去的頁面
-  else if (from === START_LOCATION && user.isLoggedIn) {
+  if (from === START_LOCATION && user.isLoggedIn) {
     try {
       const { data } = await apiAuth.get('./user/profile')
       user.login(data.result)
-      next()
     } catch (error) {
       console.log(error)
       user.logout()
-      next()
     }
+    // 還原完仍要往下做權限判斷
   }
   // 如果是登入，跳頁到/login或 /register 則導向首頁
-  else if (user.isLoggedIn && ['/login', '/register'].includes(to.path)) {
+  if (user.isLoggedIn && ['/login', '/register'].includes(to.path)) {
     next({ path: '/' })
   }
   // 如果是設定需要登入的頁面，並且沒有登入，則導向登入頁面

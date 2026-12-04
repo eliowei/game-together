@@ -37,7 +37,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { useGroupStore } from '@/stores/group'
 import GroupPreview from '@/components/GroupPreview.vue'
@@ -280,9 +280,9 @@ const checkStoreData = () => {
 }
 
 // 修改 storage 事件監聽
-window.addEventListener('storage', () => {
-  checkStoreData()
-})
+const onStorage = () => checkStoreData()
+window.addEventListener('storage', onStorage)
+onUnmounted(() => window.removeEventListener('storage', onStorage))
 </script>
 
 <route lang="yaml">

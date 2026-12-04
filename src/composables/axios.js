@@ -11,12 +11,12 @@ import { useUserStore } from '@/stores/user'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API,
-  headers: Object.create(null)
+  headers: Object.create(null),
 })
 
 const apiAuth = axios.create({
   baseURL: import.meta.env.VITE_API,
-  headers: Object.create(null)
+  headers: Object.create(null),
 })
 
 // axios 攔截器
@@ -30,6 +30,18 @@ apiAuth.interceptors.request.use((config) => {
   config.headers.Authorization = 'Bearer ' + user.token
   return config
 })
+
+// 同時多個請求過期時共用同一次換新，否則會互相作廢
+let refreshing = null
+const refreshToken = (user) =>
+  (refreshing ??= apiAuth
+    .patch('/user/refresh')
+    .then(({ data }) => {
+      user.token = data.result
+    })
+    .finally(() => {
+      refreshing = null
+    }))
 
 apiAuth.interceptors.response.use(
   (res) => res,
@@ -45,10 +57,8 @@ apiAuth.interceptors.response.use(
       ) {
         const user = useUserStore()
         try {
-          // 傳送舊換新請求
-          const { data } = await apiAuth.patch('/user/refresh')
-          // 更新 store 的 token
-          user.token = data.result
+          // 舊換新並更新 store 的 token
+          await refreshToken(user)
           // 修改發生錯誤的請求設定，換成新的 token
           error.config.headers.Authorization = 'Bearer ' + user.token
           // 用新的設定重新傳送一次原本的請求

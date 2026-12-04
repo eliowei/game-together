@@ -561,9 +561,41 @@ const commentvalidLimt = ref(1)
 // 聊天室 Socket 相關
 const newSocket = io(import.meta.env.VITE_API, {
   autoConnect: false,
+  auth: (callback) => callback({ token: user.token }),
 })
 const chatMessage = reactive([])
 const isConnected = ref(false)
+let tokenRetried = false
+
+// 監聽只註冊一次；每次（重新）連線都要重新加入房間
+newSocket.on('connect', () => {
+  isConnected.value = true
+  tokenRetried = false
+  newSocket.emit('join_room', group.value._id)
+  // 重連時重新載入，補上斷線期間的訊息
+  chatMessage.length = 0
+  page.value = 1
+  hasMore.value = true
+  loading.value = false
+  getChatMessage()
+})
+
+newSocket.on('disconnect', () => {
+  isConnected.value = false
+})
+
+newSocket.on('connect_error', async (error) => {
+  if (error.message !== 'userTokenExpired' || tokenRetried) return
+  tokenRetried = true
+  // 任一帶認證的請求都會觸發換新
+  await apiAuth.get('/user/profile').catch(console.log)
+  newSocket.connect()
+})
+
+newSocket.on('receive_message', (data) => {
+  chatMessage.push(data)
+  scrollToBottom()
+})
 const message = ref('')
 const chatState = ref(false)
 
@@ -754,7 +786,7 @@ const group = ref({
 
 const contactDialogItems = computed(() => [
   { title: '聯絡方式', icon: 'mdi-forum', value: group.value.contact_method },
-  { title: '聯絡資訊', icon: '', value: group.value.contact_info },
+  { title: '聯絡資訊', icon: '', value: group.value.contact_info || '加入揪團後才能查看' },
 ])
 
 const openDialog = (type, data, key) => {
@@ -801,7 +833,11 @@ const cancelGroup = async () => {
 
 const getGroup = async () => {
   try {
-    const { data } = await api.get('/group/' + route.params.id)
+    // 登入時帶 token 才拿得到聯絡資訊；token 已失效就退回訪客查詢
+    const url = '/group/' + route.params.id
+    const { data } = user.token
+      ? await apiAuth.get(url).catch(() => api.get(url))
+      : await api.get(url)
     group.value = data.result
   } catch (error) {
     console.log(error)
@@ -971,33 +1007,14 @@ const groupMembersAction = async (member) => {
 
 // 聊天室連線
 const connectSocket = () => {
-  if (isConnected.value) return
-
-  // console.log('嘗試建立連線...') // 添加除錯訊息
-  newSocket.connect()
-
-  newSocket.on('connect', () => {
-    // console.log('連線成功，Socket ID:', newSocket.id) // 添加更多連線資訊
-    isConnected.value = true
-    getChatMessage()
-  })
-
-  newSocket.on('receive_message', (data) => {
-    // console.log('收到新訊息:', data)
-    chatMessage.push(data)
-    scrollToBottom()
-    chatMessageLoading.value = false
-  })
-
-  newSocket.emit('join_room', group.value._id)
+  if (!newSocket.active) newSocket.connect()
 }
 
 // 聊天室離線
 const disconnectSocket = () => {
-  if (!isConnected.value) return
+  if (!newSocket.active) return
 
   isConnected.value = false
-  newSocket.off('receive_message')
   newSocket.emit('leave_room', group.value._id)
   newSocket.disconnect()
   // console.log('已離線')
@@ -1036,24 +1053,17 @@ const onSubmit = async () => {
     await apiAuth.post(`/chat/${group.value._id}/message`, {
       text: message.value,
     })
-    // 透過 socket.io 送出訊息
-    newSocket.emit('send_message', {
-      roomId: group.value._id,
-      text: message.value,
-      id: user.id,
-      image: user.image,
-      name: user.nickname,
-    })
+    // 伺服器寫入成功後會廣播給房間內的人（包含自己）
     message.value = ''
   } catch (error) {
     console.log(error)
+  } finally {
+    chatMessageLoading.value = false
   }
 }
 
 onUnmounted(() => {
-  if (isConnected.value) {
-    disconnectSocket()
-  }
+  disconnectSocket()
 })
 
 // 滾動到底部
